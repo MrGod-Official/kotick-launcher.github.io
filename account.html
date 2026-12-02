@@ -49,6 +49,12 @@
   .field input,.field select{width:100%;padding:12px 15px;border-radius:12px;border:1px solid var(--line);background:rgba(10,6,28,.5);color:var(--text);font-size:.98rem;outline:none;transition:border-color .2s,box-shadow .2s}
   .field input:focus,.field select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(168,85,247,.2)}
   .field .hint{font-size:.76rem;color:var(--muted);margin-top:5px}
+  .switch{position:relative;display:inline-flex;width:46px;height:26px;margin-top:2px}
+  .switch input{opacity:0;width:0;height:0}
+  .switch .slider{position:absolute;cursor:pointer;inset:0;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;transition:.2s}
+  .switch .slider::before{content:"";position:absolute;height:18px;width:18px;left:3px;top:3px;background:var(--muted);border-radius:50%;transition:.2s}
+  .switch input:checked + .slider{background:linear-gradient(90deg,var(--purple),var(--fuchsia));border-color:transparent}
+  .switch input:checked + .slider::before{transform:translateX(20px);background:#fff;box-shadow:0 0 8px rgba(168,85,247,.6)}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 22px;border-radius:13px;font-weight:800;font-size:.98rem;
     background:linear-gradient(90deg,var(--purple),var(--fuchsia));color:#fff;border:none;cursor:pointer;
     box-shadow:0 8px 26px rgba(168,85,247,.4), inset 0 1px 0 rgba(255,255,255,.2);transition:transform .2s,filter .2s,box-shadow .2s}
@@ -131,6 +137,14 @@
             <option value="en">English</option>
           </select>
         </div>
+        <div class="field">
+          <label>Двухфакторная авторизация</label>
+          <label class="switch">
+            <input type="checkbox" id="twofaToggle">
+            <span class="slider"></span>
+          </label>
+          <div class="hint" id="twofaHint">При входе на сайт и в лаунчер потребуется код из письма на почту.</div>
+        </div>
         <button class="btn block" id="saveBtn">Сохранить изменения</button>
         <button class="btn danger block" id="logoutBtn" style="margin-top:12px">Выйти из аккаунта</button>
       </div>
@@ -211,10 +225,40 @@
   }
   render();
 
+  var API = "https://kotick-server.onrender.com/api";
+  function api(path, data) {
+    return fetch(API + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    }).then(function (r) { return r.json(); });
+  }
+  // пароль из этой сессии (сохранён при логине) — нужен серверу для подтверждения действий
+  var SESSION_PASS = "kotick-site-pass";
+  var sessionPass = localStorage.getItem(SESSION_PASS) || "";
+
   document.getElementById("saveBtn").addEventListener("click", function () {
     if (!readSession()) return show("error", "Сначала войдите в аккаунт.");
-    show("ok", "Настройки сохранены.");
+    var wantOn = document.getElementById("twofaToggle").checked;
+    var uname = readSession().name;
+    // если 2FA хотят включить, но пароля нет в хранилище — просим ввести пароль
+    if (wantOn && !sessionPass) {
+      var pass = prompt("Введите пароль, чтобы включить 2FA:");
+      if (!pass) return show("error", "Включение 2FA отменено.");
+      sessionPass = pass;
+      localStorage.setItem(SESSION_PASS, sessionPass);
+    }
+    api("/twofa/set", { name: uname, pass: sessionPass, enable: wantOn }).then(function (j) {
+      if (j && j.ok) {
+        show("ok", wantOn ? "Двухфакторная авторизация включена." : "Двухфакторная авторизация выключена.");
+      } else {
+        show("error", (j && j.error) ? j.error : "Не удалось изменить настройку 2FA.");
+      }
+    }).catch(function () { show("error", "Сервер недоступен."); });
   });
+
+  // при входе сохраняем пароль для подтверждения действий (если пользователь вошёл через сайт)
+  if (s) { try { document.getElementById("twofaToggle").checked = false; } catch (e) {} }
 
   document.getElementById("proBtn").addEventListener("click", function () {
     if (!readSession()) return show("error", "Войдите в аккаунт, чтобы оформить Kotick Pro.");

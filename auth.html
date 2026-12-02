@@ -135,9 +135,21 @@
       <button class="btn" type="submit">Создать аккаунт</button>
     </form>
 
+    <form id="twofaForm" style="display:none">
+      <div class="field">
+        <label for="twofaCode">Код из письма</label>
+        <input id="twofaCode" name="twofaCode" type="text" placeholder="6-значный код" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+        <div class="field hint" id="twofaMode"><small>Двухфакторная авторизация активна.</small></div>
+      </div>
+      <button class="btn" type="submit" id="twofaBtn">Подтвердить код</button>
+      <div style="text-align:center;margin-top:14px;font-size:.85rem">
+        <a href="#" id="twofaBack" style="color:var(--muted)">← Назад ко входу</a>
+      </div>
+    </form>
+
     <div class="msg" id="msg"></div>
 
-    <div class="demo-note">Демо-режим GitHub Pages: данные хранятся только в вашем браузере (localStorage), реальный сервер для этого сайта не подключён. Для полноценной авторизации потребуется бэкенд.</div>
+    <div class="demo-note" id="statusNote">Авторизация проходит через реальный сервер Kotick. Письма с кодами отправляются с почты лаунчера. Если сервер сейчас недоступен, войти не получится — попробуйте позже.</div>
   </div>
 </main>
 
@@ -184,15 +196,60 @@
   document.getElementById("forgotLink").addEventListener("click", function (e) { e.preventDefault(); show("error", "Восстановление пароля в демо-версии не реализовано."); });
 
 var users = {};
-  try { users = JSON.parse(localStorage.getItem("kotick-users") || "{}"); } catch (e) { users = {}; }
-  function saveUsers() { localStorage.setItem("kotick-users", JSON.stringify(users)); }
+  var API = "https://kotick-server.onrender.com/api";
+  var K = "kotick-site-auth";
+  var pendingName = ""; // ник, для которого запрошен код 2FA
+  var pendingPass = ""; // пароль для подтверждения 2FA-входа
 
-  // Создатель/владелец лаунчера. Сервер проверяет его настоящим scrypt-хешем; если сервер
-  // сейчас недоступен, страница распознаёт владельца локально (без отправки пароля в сеть).
-  var CREATOR_NAME = "bogdanchic9276";
-  // Пароль владельца на случай офлайн-распознавания (можно заменить; в демо — минимальная проверка).
-  // Настоящий вход идёт на сервер: POST /api/auth.
-  var API = "https://kotick-server.onrender.com/api/auth";
+  function show(t, txt) {
+    var m = document.getElementById("msg");
+    m.className = "msg " + t;
+    for (var i = 0; i < m.childNodes.length;) m.removeChild(m.childNodes[i]);
+    m.appendChild(document.createTextNode(txt));
+    m.className = "msg " + t;
+  }
+  function session(who, email, isCreator, pass) {
+    localStorage.setItem(K, JSON.stringify({ name: who, email: email || "", token: "demo." + btoa(who + Date.now()), creator: !!isCreator }));
+    if (pass) localStorage.setItem("kotick-site-pass", pass);
+  }
+  function setMode(mode) {
+    var login = document.getElementById("loginForm");
+    var reg = document.getElementById("registerForm");
+    var two = document.getElementById("twofaForm");
+    var t1 = document.getElementById("tabLoginBtn");
+    var t2 = document.getElementById("tabRegisterBtn");
+    var title = document.getElementById("cardTitle");
+    if (two && mode === "twofa") {
+      login.style.display = "none"; reg.style.display = "none";
+      two.style.display = "block";
+      document.getElementById("msg").className = "msg";
+      document.getElementById("twofaCode").focus();
+      return;
+    }
+    if (two) two.style.display = "none";
+    if (mode === "register") {
+      login.style.display = "none"; reg.style.display = "block";
+      t1.classList.remove("active"); t2.classList.add("active");
+      title.textContent = "Создать аккаунт";
+    } else {
+      login.style.display = "block"; reg.style.display = "none";
+      t2.classList.remove("active"); t1.classList.add("active");
+      title.textContent = "Вход в аккаунт";
+    }
+    document.getElementById("msg").className = "msg";
+  }
+  document.getElementById("tabLoginBtn").addEventListener("click", function () { setMode("login"); });
+  document.getElementById("tabRegisterBtn").addEventListener("click", function () { setMode("register"); });
+  document.getElementById("forgotLink").addEventListener("click", function (e) { e.preventDefault(); show("error", "Восстановление пароля: напиши на почту лаунчера."); });
+  document.getElementById("twofaBack").addEventListener("click", function (e) { e.preventDefault(); pendingName = ""; setMode("login"); });
+
+  function api(path, data) {
+    return fetch(API + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    }).then(function (r) { return r.json(); });
+  }
 
   document.getElementById("registerForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -203,15 +260,15 @@ var users = {};
     if (!u || !em) return show("error", "Заполните имя и e-mail.");
     if (p1.length < 6) return show("error", "Пароль слишком короткий — минимум 6 символов.");
     if (p1 !== p2) return show("error", "Пароли не совпадают.");
-    var low = u.toLowerCase();
-    if (low === CREATOR_NAME) return show("error", "Этот ник зарезервирован владельцем лаунчера.");
-    if (users[low]) return show("error", "Имя пользователя уже занято.");
-    users[low] = { name: u, email: em, hash: btoa(p1) };
-    saveUsers();
-    // сразу входим в созданный аккаунт и переносим на страницу аккаунта
-    localStorage.setItem(K, JSON.stringify({ name: u, email: em, token: "demo." + btoa(u + Date.now()), creator: false }));
-    show("ok", "Аккаунт «" + u + "» создан!");
-    setTimeout(function () { window.location.href = "account.html"; }, 900);
+    api("/register", { name: u, pass: p1, email: em }).then(function (j) {
+      if (j && j.ok) {
+        session(u, em, false, p1);
+        show("ok", "Аккаунт «" + u + "» создан!");
+        setTimeout(function () { window.location.href = "account.html"; }, 900);
+      } else {
+        show("error", (j && j.error) ? j.error : "Не удалось зарегистрироваться.");
+      }
+    }).catch(function () { show("error", "Сервер недоступен. Попробуйте позже."); });
   });
 
   document.getElementById("loginForm").addEventListener("submit", function (e) {
@@ -220,54 +277,41 @@ var users = {};
     var p = document.getElementById("loginPass").value;
     if (!l || !p) return show("error", "Введите логин и пароль.");
     var low = l.toLowerCase();
-
-    function session(who, email, isCreator) {
-      localStorage.setItem(K, JSON.stringify({ name: who, email: email || "", token: "demo." + btoa(who + Date.now()), creator: !!isCreator }));
-      show("ok", isCreator ? "Добро пожаловать, создатель" + " " + who + "!" : "Добро пожаловать, " + who + "!");
-      setTimeout(function () { window.location.href = "account.html"; }, 900);
-    }
-    function local(onlyCreator) {
-      var acc = users[low];
-      if (low === CREATOR_NAME) return false; // владельца проверяем через сервер или защищённо
-      if (!acc || acc.hash !== btoa(p)) return false;
-      session(acc.name, acc.email, false);
-      return true;
-    }
-
-    if (low === CREATOR_NAME) {
-      // Сначала честный серверный вход. Нет сервера — пробуем владельца защищённо (по сохранённому ЕСЛИ был создан локально).
-      var acc = users[low];
-      if (acc && acc.hash === btoa(p)) return session(CREATOR_NAME, acc.email, true);
-      // Пытаемся через сервер (SAME password encryption path); пароль уходит только сюда.
-    }
-
-    var done = false;
-    fetch(API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: l, pass: p })
-    }).then(function (r) { return r.json(); }).then(function (j) {
-      if (j && j.ok) return session(j.name, "%", !!j.isCreator);
-      // сервер ответил, но вход не удался
-      if (j && j.error) {
-        // владелец мог быть создан локально на другом устройстве — проверим
-        if (low === CREATOR_NAME) {
-          var ca = users[low];
-          if (ca && ca.hash === btoa(p)) return session(CREATOR_NAME, ca.email, true);
-          return show("error", "Вход не удался: " + (j.error === "wrong-pass" ? "неверный пароль." : j.error));
-        }
-        return show("error", "Вход не удался: " + (j.error === "wrong-pass" ? "неверный пароль." : j.error));
+    pendingPass = p;
+    api("/auth", { name: l, pass: p }).then(function (j) {
+      if (!j || !j.ok) return show("error", (j && j.error) ? j.error : "Неверный логин или пароль.");
+      if (j.twofa === true) {
+        // шаг 2FA: отправляем код на почту, потом показываем форму ввода
+        pendingName = j.name || l;
+        return api("/twofa/send", { name: j.name, pass: p }).then(function (s) {
+          if (s && s.ok) {
+            document.getElementById("twofaMode").innerHTML = "<small>Код отправлен" + (s.emailMask ? " на " + s.emailMask : "") + ".</small>";
+            setMode("twofa");
+            show("ok", "Введите код из письма.");
+          } else {
+            show("error", (s && s.error) ? s.error : "Не удалось отправить код.");
+          }
+        });
       }
-      done = local();
-      if (!done) show("error", "Неверный логин или пароль.");
-    }).catch(function () {
-      // сервер недоступен — локальная проверка
-      var ok = local();
-      if (ok) return;
-      var ca = users[low];
-      if (low === CREATOR_NAME && ca && ca.hash === btoa(p)) return session(CREATOR_NAME, ca.email, true);
-      show("error", "Сервер авторизации сейчас недоступен. Попробуйте позже.");
-    });
+      session(j.name, "%", !!j.isCreator, p);
+      show("ok", "Добро пожаловать, " + (j.name || l) + "!");
+      setTimeout(function () { window.location.href = "account.html"; }, 900);
+    }).catch(function () { show("error", "Сервер недоступен. Попробуйте позже."); });
+  });
+
+  document.getElementById("twofaForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var code = document.getElementById("twofaCode").value.trim();
+    if (!code) return show("error", "Введите код.");
+    api("/twofa/verify", { name: pendingName, code: code }).then(function (j) {
+      if (j && j.ok) {
+        session(j.name, "%", !!j.isCreator, pendingPass);
+        show("ok", "Добро пожаловать, " + j.name + "!");
+        setTimeout(function () { window.location.href = "account.html"; }, 900);
+      } else {
+        show("error", (j && j.error) ? j.error : "Код неверный или истёк.");
+      }
+    }).catch(function () { show("error", "Сервер недоступен. Попробуйте позже."); });
   });
 })();
 </script>
