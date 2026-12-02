@@ -208,9 +208,10 @@ var users = {};
     if (users[low]) return show("error", "Имя пользователя уже занято.");
     users[low] = { name: u, email: em, hash: btoa(p1) };
     saveUsers();
-    document.getElementById("loginUser").value = u;
-    setMode("login");
-    show("ok", "Аккаунт «" + u + "» создан! Теперь войдите.");
+    // сразу входим в созданный аккаунт и переносим на страницу аккаунта
+    localStorage.setItem(K, JSON.stringify({ name: u, email: em, token: "demo." + btoa(u + Date.now()), creator: false }));
+    show("ok", "Аккаунт «" + u + "» создан!");
+    setTimeout(function () { window.location.href = "account.html"; }, 900);
   });
 
   document.getElementById("loginForm").addEventListener("submit", function (e) {
@@ -223,7 +224,7 @@ var users = {};
     function session(who, email, isCreator) {
       localStorage.setItem(K, JSON.stringify({ name: who, email: email || "", token: "demo." + btoa(who + Date.now()), creator: !!isCreator }));
       show("ok", isCreator ? "Добро пожаловать, создатель" + " " + who + "!" : "Добро пожаловать, " + who + "!");
-      setTimeout(function () { window.location.href = "index.html"; }, 900);
+      setTimeout(function () { window.location.href = "account.html"; }, 900);
     }
     function local(onlyCreator) {
       var acc = users[low];
