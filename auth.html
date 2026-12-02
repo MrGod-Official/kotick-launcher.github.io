@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="128x128" href="icon.png">
+<title>Вход и регистрация — Kotick Launcher</title>
+<style>
+  :root{
+    --bg:#0e0720; --bg2:#160a2e; --panel:#1d1038; --panel2:#251347;
+    --line:#4a2d7a; --purple:#a855f7; --fuchsia:#e879f9; --text:#f3e8ff;
+    --muted:#c4b5fd; --green:#22c55e; --red:#f87171; --notice:#fbbf24;
+    --radius:22px; --radius-sm:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%, #3b1170 0%, transparent 60%),
+               radial-gradient(900px 500px at -10% 110%, #2a0e52 0%, transparent 55%),
+               linear-gradient(160deg, var(--bg), var(--bg) 40%, var(--bg2));
+    color:var(--text); line-height:1.65; min-height:100vh; overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+  header.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px) saturate(1.4);background:rgba(10,5,24,.78);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;gap:24px;height:66px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.12rem;color:#fff;letter-spacing:.2px;text-decoration:none}
+  .brand .paw{font-size:1.5rem;display:inline-block;animation:wiggle 2.5s ease-in-out infinite}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}10%{transform:rotate(-8deg)}20%{transform:rotate(8deg)}30%{transform:rotate(0)}}
+  nav.links{margin-left:auto;display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+  nav.links a{color:var(--muted);text-decoration:none;font-weight:600;transition:color .15s;position:relative}
+  nav.links a:hover{color:#fff}
+  .auth-wrap{display:grid;place-items:center;padding:60px 22px 80px}
+  .auth-card{width:100%;max-width:430px;background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:34px 30px;box-shadow:0 24px 70px rgba(0,0,0,.55);position:relative}
+  .auth-card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(120deg,var(--purple),transparent 40%,var(--fuchsia));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.55}
+  .auth-head{text-align:center;margin-bottom:26px}
+  .auth-head .rel{width:56px;height:56px;border-radius:16px;display:inline-grid;place-items:center;font-size:1.9rem;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.5);box-shadow:0 0 22px rgba(168,85,247,.4);margin-bottom:14px}
+  .auth-head h1{font-size:1.7rem;font-weight:900;letter-spacing:-.4px}
+  .auth-head p{color:var(--muted);font-size:.92rem;margin-top:6px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(10,6,28,.5);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:24px}
+  .tab{background:none;border:none;color:var(--muted);font-weight:700;font-size:.95rem;padding:11px 0;border-radius:10px;cursor:pointer;transition:all .2s}
+  .tab.active{background:linear-gradient(90deg,var(--purple),var(--fuchsia));color:#fff;box-shadow:0 6px 18px rgba(168,85,247,.45)}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:.82rem;font-weight:700;color:var(--muted);margin-bottom:7px;letter-spacing:.2px}
+  .field input{width:100%;padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(10,6,28,.5);color:var(--text);font-size:1rem;outline:none;transition:border-color .2s,box-shadow .2s}
+  .field input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(168,85,247,.22)}
+  .field input::placeholder{color:#7b6ba8}
+  .row-between{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.85rem;margin-bottom:20px}
+  .row-between label{display:inline-flex;align-items:center;gap:7px;color:var(--muted);cursor:pointer}
+  .row-between input{accent-color:var(--purple);width:15px;height:15px}
+  .row-between a{color:var(--fuchsia);text-decoration:none;font-weight:600}
+  .row-between a:hover{text-decoration:underline}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px;border-radius:14px;font-weight:800;font-size:1.02rem;
+    background:linear-gradient(90deg,var(--purple),var(--fuchsia));color:#fff;border:none;cursor:pointer;
+    box-shadow:0 8px 28px rgba(168,85,247,.45), inset 0 1px 0 rgba(255,255,255,.2);transition:transform .2s,filter .2s,box-shadow .2s}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 12px 34px rgba(168,85,247,.55)}
+  .btn:active{transform:translateY(-1px) scale(.99)}
+  .msg{border-radius:12px;padding:12px 14px;font-size:.88rem;font-weight:600;margin-top:16px;display:none}
+  .msg.error{display:block;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:var(--red)}
+  .msg.ok{display:block;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);color:var(--green)}
+  .demo-note{margin-top:20px;padding-top:18px;border-top:1px dashed var(--line);font-size:.8rem;color:var(--muted);text-align:center}
+  .auth-foot{text-align:center;margin-top:22px;font-size:.9rem;color:var(--muted)}
+  .auth-foot a{color:var(--fuchsia);text-decoration:none;font-weight:600}
+  .auth-foot a:hover{text-decoration:underline}
+  footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:.88rem}
+  footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+  footer a{color:var(--muted);text-decoration:none}
+  footer a:hover{color:#fff}
+  @media(max-width:720px){.auth-wrap{padding:40px 16px 60px}.auth-card{padding:26px 20px}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="paw">🐾</span> KOTICK</a>
+    <nav class="links">
+      <a href="index.html#launcher">Лаунчер</a>
+      <a href="index.html#mod">Мод</a>
+      <a href="index.html#download">Скачать</a>
+      <a href="index.html">На главную</a>
+    </nav>
+  </div>
+</header>
+
+<main class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-head">
+      <div class="rel">🐱</div>
+      <h1 id="cardTitle">Вход в аккаунт</h1>
+      <p>Kotick Launcher — добро пожаловать снова</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabLoginBtn" type="button">Вход</button>
+      <button class="tab" id="tabRegisterBtn" type="button">Регистрация</button>
+    </div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginUser">Имя пользователя или e-mail</label>
+        <input id="loginUser" name="loginUser" type="text" placeholder="Kotick" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="loginPass">Пароль</label>
+        <input id="loginPass" name="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" required>
+      </div>
+      <div class="row-between">
+        <label><input type="checkbox" id="remember" checked> Запомнить меня</label>
+        <a href="#" id="forgotLink">Забыли пароль?</a>
+      </div>
+      <button class="btn" type="submit">Войти</button>
+    </form>
+
+    <form id="registerForm" style="display:none">
+      <div class="row-between" style="margin-bottom:16px">
+        <label style="font-size:.85rem;color:var(--muted)">Регистрируясь, вы принимаете <a href="#" style="color:var(--fuchsia)">правила</a> лаунчера.</label>
+      </div>
+      <div class="field">
+        <label for="regUser">Имя пользователя</label>
+        <input id="regUser" name="regUser" type="text" placeholder="Твой ник" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="regEmail">E-mail</label>
+        <input id="regEmail" name="regEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="regPass">Пароль</label>
+        <input id="regPass" name="regPass" type="password" placeholder="Минимум 6 символов" autocomplete="new-password" minlength="6" required>
+      </div>
+      <div class="field">
+        <label for="regPass2">Повторите пароль</label>
+        <input id="regPass2" name="regPass2" type="password" placeholder="Ещё раз" autocomplete="new-password" required>
+      </div>
+      <button class="btn" type="submit">Создать аккаунт</button>
+    </form>
+
+    <div class="msg" id="msg"></div>
+
+    <div class="demo-note">Демо-режим GitHub Pages: данные хранятся только в вашем браузере (localStorage), реальный сервер для этого сайта не подключён. Для полноценной авторизации потребуется бэкенд.</div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Kotick Launcher</span>
+    <span><a href="index.html">На главную</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var K = "kotick-site-auth";
+  function show(t, txt) {
+    var m = document.getElementById("msg");
+    m.className = "msg " + t;
+    for (var i = 0; i < m.childNodes.length;) m.removeChild(m.childNodes[i]);
+    m.appendChild(document.createTextNode(txt));
+    m.className = "msg " + t;
+  }
+  function setMode(mode) {
+    var login = document.getElementById("loginForm");
+    var reg = document.getElementById("registerForm");
+    var t1 = document.getElementById("tabLoginBtn");
+    var t2 = document.getElementById("tabRegisterBtn");
+    var title = document.getElementById("cardTitle");
+    if (mode === "register") {
+      login.style.display = "none";
+      reg.style.display = "block";
+      t1.classList.remove("active");
+      t2.classList.add("active");
+      title.textContent = "Создать аккаунт";
+    } else {
+      login.style.display = "block";
+      reg.style.display = "none";
+      t2.classList.remove("active");
+      t1.classList.add("active");
+      title.textContent = "Вход в аккаунт";
+    }
+    document.getElementById("msg").className = "msg";
+  }
+  document.getElementById("tabLoginBtn").addEventListener("click", function () { setMode("login"); });
+  document.getElementById("tabRegisterBtn").addEventListener("click", function () { setMode("register"); });
+  document.getElementById("forgotLink").addEventListener("click", function (e) { e.preventDefault(); show("error", "Восстановление пароля в демо-версии не реализовано."); });
+
+  var users = {};
+  try { users = JSON.parse(localStorage.getItem("kotick-users") || "{}"); } catch (e) { users = {}; }
+  function saveUsers() { localStorage.setItem("kotick-users", JSON.stringify(users)); }
+
+  document.getElementById("registerForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var u = document.getElementById("regUser").value.trim();
+    var em = document.getElementById("regEmail").value.trim();
+    var p1 = document.getElementById("regPass").value;
+    var p2 = document.getElementById("regPass2").value;
+    if (!u || !em) return show("error", "Заполните имя и e-mail.");
+    if (p1.length < 6) return show("error", "Пароль слишком короткий — минимум 6 символов.");
+    if (p1 !== p2) return show("error", "Пароли не совпадают.");
+    var low = u.toLowerCase();
+    if (users[low]) return show("error", "Имя пользователя уже занято.");
+    users[low] = { name: u, email: em, hash: btoa(p1) };
+    saveUsers();
+    document.getElementById("loginUser").value = u;
+    setMode("login");
+    show("ok", "Аккаунт «" + u + "» создан! Теперь войдите.");
+  });
+
+  document.getElementById("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var l = document.getElementById("loginUser").value.trim();
+    var p = document.getElementById("loginPass").value;
+    if (!l || !p) return show("error", "Введите логин и пароль.");
+    var low = l.toLowerCase();
+    var acc = users[low];
+    if (!acc || acc.hash !== btoa(p)) return show("error", "Неверный логин или пароль.");
+    var who = acc.name;
+    localStorage.setItem(K, JSON.stringify({ name: who, email: acc.email, token: "demo." + btoa(who + Date.now()) }));
+    show("ok", "Добро пожаловать, " + who + "!");
+    setTimeout(function () { window.location.href = "index.html"; }, 900);
+  });
+})();
+</script>
+</body>
+</html>
