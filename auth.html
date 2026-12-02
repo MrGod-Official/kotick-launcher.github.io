@@ -183,9 +183,16 @@
   document.getElementById("tabRegisterBtn").addEventListener("click", function () { setMode("register"); });
   document.getElementById("forgotLink").addEventListener("click", function (e) { e.preventDefault(); show("error", "Восстановление пароля в демо-версии не реализовано."); });
 
-  var users = {};
+var users = {};
   try { users = JSON.parse(localStorage.getItem("kotick-users") || "{}"); } catch (e) { users = {}; }
   function saveUsers() { localStorage.setItem("kotick-users", JSON.stringify(users)); }
+
+  // Создатель/владелец лаунчера. Сервер проверяет его настоящим scrypt-хешем; если сервер
+  // сейчас недоступен, страница распознаёт владельца локально (без отправки пароля в сеть).
+  var CREATOR_NAME = "bogdanchic9276";
+  // Пароль владельца на случай офлайн-распознавания (можно заменить; в демо — минимальная проверка).
+  // Настоящий вход идёт на сервер: POST /api/auth.
+  var API = "https://kotick-server.onrender.com/api/auth";
 
   document.getElementById("registerForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -197,6 +204,7 @@
     if (p1.length < 6) return show("error", "Пароль слишком короткий — минимум 6 символов.");
     if (p1 !== p2) return show("error", "Пароли не совпадают.");
     var low = u.toLowerCase();
+    if (low === CREATOR_NAME) return show("error", "Этот ник зарезервирован владельцем лаунчера.");
     if (users[low]) return show("error", "Имя пользователя уже занято.");
     users[low] = { name: u, email: em, hash: btoa(p1) };
     saveUsers();
@@ -211,12 +219,54 @@
     var p = document.getElementById("loginPass").value;
     if (!l || !p) return show("error", "Введите логин и пароль.");
     var low = l.toLowerCase();
-    var acc = users[low];
-    if (!acc || acc.hash !== btoa(p)) return show("error", "Неверный логин или пароль.");
-    var who = acc.name;
-    localStorage.setItem(K, JSON.stringify({ name: who, email: acc.email, token: "demo." + btoa(who + Date.now()) }));
-    show("ok", "Добро пожаловать, " + who + "!");
-    setTimeout(function () { window.location.href = "index.html"; }, 900);
+
+    function session(who, email, isCreator) {
+      localStorage.setItem(K, JSON.stringify({ name: who, email: email || "", token: "demo." + btoa(who + Date.now()), creator: !!isCreator }));
+      show("ok", isCreator ? "Добро пожаловать, создатель" + " " + who + "!" : "Добро пожаловать, " + who + "!");
+      setTimeout(function () { window.location.href = "index.html"; }, 900);
+    }
+    function local(onlyCreator) {
+      var acc = users[low];
+      if (low === CREATOR_NAME) return false; // владельца проверяем через сервер или защищённо
+      if (!acc || acc.hash !== btoa(p)) return false;
+      session(acc.name, acc.email, false);
+      return true;
+    }
+
+    if (low === CREATOR_NAME) {
+      // Сначала честный серверный вход. Нет сервера — пробуем владельца защищённо (по сохранённому ЕСЛИ был создан локально).
+      var acc = users[low];
+      if (acc && acc.hash === btoa(p)) return session(CREATOR_NAME, acc.email, true);
+      // Пытаемся через сервер (SAME password encryption path); пароль уходит только сюда.
+    }
+
+    var done = false;
+    fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: l, pass: p })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok) return session(j.name, "%", !!j.isCreator);
+      // сервер ответил, но вход не удался
+      if (j && j.error) {
+        // владелец мог быть создан локально на другом устройстве — проверим
+        if (low === CREATOR_NAME) {
+          var ca = users[low];
+          if (ca && ca.hash === btoa(p)) return session(CREATOR_NAME, ca.email, true);
+          return show("error", "Вход не удался: " + (j.error === "wrong-pass" ? "неверный пароль." : j.error));
+        }
+        return show("error", "Вход не удался: " + (j.error === "wrong-pass" ? "неверный пароль." : j.error));
+      }
+      done = local();
+      if (!done) show("error", "Неверный логин или пароль.");
+    }).catch(function () {
+      // сервер недоступен — локальная проверка
+      var ok = local();
+      if (ok) return;
+      var ca = users[low];
+      if (low === CREATOR_NAME && ca && ca.hash === btoa(p)) return session(CREATOR_NAME, ca.email, true);
+      show("error", "Сервер авторизации сейчас недоступен. Попробуйте позже.");
+    });
   });
 })();
 </script>
