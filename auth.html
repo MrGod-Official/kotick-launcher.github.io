@@ -243,12 +243,30 @@ var users = {};
   document.getElementById("forgotLink").addEventListener("click", function (e) { e.preventDefault(); show("error", "Восстановление пароля: напиши на почту лаунчера."); });
   document.getElementById("twofaBack").addEventListener("click", function (e) { e.preventDefault(); pendingName = ""; setMode("login"); });
 
-  function api(path, data) {
+  function apiOnce(path, data) {
     return fetch(API + path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
     }).then(function (r) { return r.json(); });
+  }
+
+  // Бесплатный сервер (Render) после простоя стартует ~20–60 сек и на первую
+  // попытку может не ответить. Делаем несколько повторов с паузой, чтобы вход
+  // не падал с «Сервер недоступен» из-за холодного старта. Повторяем только при
+  // сетевой ошибке; корректный ответ (даже с ошибкой логина) возвращаем сразу.
+  function api(path, data, retries) {
+    retries = (typeof retries === "number") ? retries : 3;
+    function attempt(n) {
+      return apiOnce(path, data).catch(function (e) {
+        if (n < retries) {
+          return new Promise(function (resolve) { setTimeout(resolve, 10000 * n); })
+            .then(function () { return attempt(n + 1); });
+        }
+        throw e;
+      });
+    }
+    return attempt(0);
   }
 
   document.getElementById("registerForm").addEventListener("submit", function (e) {
