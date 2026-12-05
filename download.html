@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="128x128" href="icon.png">
+<title>Скачать — Kotick Launcher (ПК и телефон)</title>
+<style>
+  :root{
+    --bg:#0b0618; --bg2:#130926; --panel:rgba(29,16,56,.66); --panel2:rgba(37,19,71,.72);
+    --line:rgba(168,85,247,.32); --purple:#a855f7; --purple-2:#7c3aed; --fuchsia:#e879f9;
+    --cyan:#22d3ee; --text:#f4eeff; --muted:#b9a6e8; --green:#34d399;
+    --radius:24px; --radius-sm:16px; --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 560px at 85% -8%, rgba(168,85,247,.32), transparent 62%),
+      radial-gradient(900px 520px at -12% 108%, rgba(124,58,237,.4), transparent 55%),
+      linear-gradient(155deg, var(--bg), var(--bg) 42%, var(--bg2));
+    color:var(--text); line-height:1.6; min-height:100vh; overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::after{
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5;
+    background-image:
+      linear-gradient(rgba(168,85,247,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168,85,247,.05) 1px, transparent 1px);
+    background-size:52px 52px;
+    -webkit-mask-image:radial-gradient(ellipse at center, #000 30%, transparent 78%);
+            mask-image:radial-gradient(ellipse at center, #000 30%, transparent 78%);
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:0 20px}
+  header.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px) saturate(1.5);background:rgba(11,6,24,.85);border-bottom:1px solid rgba(168,85,247,.22)}
+  .nav .wrap{display:flex;align-items:center;gap:18px;height:62px;max-width:1100px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;color:#fff;letter-spacing:.2px;text-decoration:none;filter:drop-shadow(0 0 12px rgba(168,85,247,.5))}
+  .brand .paw{font-size:1.45rem;display:inline-block;animation:wiggle 2.5s ease-in-out infinite}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}10%{transform:rotate(-8deg)}20%{transform:rotate(8deg)}30%{transform:rotate(0)}}
+  nav.links{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+  nav.links a{color:var(--muted);text-decoration:none;font-weight:600;transition:color .18s var(--ease),text-shadow .18s;position:relative}
+  nav.links a::after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:linear-gradient(90deg,var(--purple),var(--fuchsia));transition:width .25s var(--ease);border-radius:2px}
+  nav.links a:hover{color:#fff;text-shadow:0 0 14px rgba(168,85,247,.6)}
+  nav.links a:hover::after{width:100%}
+  main{padding:44px 0 70px}
+  .head{text-align:center;margin-bottom:34px}
+  .kicker{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--fuchsia);margin-bottom:12px;text-shadow:0 0 16px rgba(232,121,249,.4)}
+  h1{font-size:clamp(1.9rem,6vw,2.6rem);font-weight:900;letter-spacing:-.5px;line-height:1.1;background:linear-gradient(90deg,#fff,var(--fuchsia));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);margin-top:12px;font-size:1.02rem;max-width:46ch;margin-inline:auto}
+  .content{display:grid;gap:22px}
+  .card{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid rgba(168,85,247,.28);border-radius:var(--radius);padding:30px 26px;position:relative;overflow:hidden;backdrop-filter:blur(16px);box-shadow:0 10px 40px rgba(88,28,135,.4);animation:cardIn .6s var(--ease) both}
+  .card:nth-child(2){animation-delay:.1s}
+  @keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--purple),var(--fuchsia));opacity:.9}
+  .card .ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:1.6rem;background:rgba(168,85,247,.18);border:1px solid rgba(168,85,247,.5);box-shadow:0 0 22px rgba(168,85,247,.4),inset 0 0 14px rgba(168,85,247,.2);margin-bottom:18px}
+  .card h2{font-size:1.35rem;font-weight:800;margin-bottom:8px}
+  .card .desc{color:var(--muted);font-size:.96rem;margin-bottom:18px}
+  .card .tagline{display:inline-flex;align-items:center;gap:7px;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.38);color:var(--green);border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:700;margin-bottom:16px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:15px;border-radius:14px;font-weight:800;font-size:1.02rem;letter-spacing:.2px;position:relative;overflow:hidden;
+    background:linear-gradient(90deg,var(--purple-2),var(--fuchsia));color:#fff;text-decoration:none;border:none;cursor:pointer;
+    box-shadow:0 10px 30px rgba(124,58,237,.5), inset 0 1px 0 rgba(255,255,255,.28);transition:transform .22s var(--ease),filter .22s,box-shadow .22s}
+  .btn::after{content:"";position:absolute;top:0;left:-140%;width:60%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.32),transparent);transform:skewX(-20deg);animation:shimmer 3.2s ease-in-out infinite}
+  @keyframes shimmer{0%,60%{left:-140%}100%{left:160%}}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 14px 38px rgba(124,58,237,.62)}
+  .btn.ghost{background:rgba(255,255,255,.03);box-shadow:none;border:2px solid rgba(168,85,247,.32);color:var(--text)}
+  .btn.ghost::after{display:none}
+  .btn.ghost:hover{border-color:var(--purple);background:rgba(168,85,247,.14);box-shadow:0 0 22px rgba(168,85,247,.25)}
+  .btn.pro{background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#1a1208;box-shadow:0 10px 28px rgba(251,191,36,.45)}
+  .btn.sm{width:auto;padding:11px 18px;font-size:.9rem}
+  ul.steps{list-style:none;margin:18px 0 4px;display:grid;gap:13px}
+  ul.steps li{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:.94rem}
+  ul.steps li b{color:var(--text)}
+  .num{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--purple-2),var(--fuchsia));color:#fff;display:grid;place-items:center;font-weight:800;font-size:.8rem;box-shadow:0 0 12px rgba(168,85,247,.4)}
+  .note{margin-top:16px;padding:12px 14px;border-left:3px solid var(--notice,#fbbf24);background:rgba(255,255,255,.04);border-radius:12px;color:var(--muted);font-size:.88rem}
+  code{background:rgba(42,21,80,.9);padding:2px 8px;border-radius:7px;color:#e9d5ff;font-size:.9em;border:1px solid rgba(168,85,247,.2)}
+  .divider{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:6px 0}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:rgba(168,85,247,.25)}
+  footer{border-top:1px solid rgba(168,85,247,.2);padding:26px 0;color:var(--muted);font-size:.88rem;margin-top:10px}
+  footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;max-width:1100px}
+  footer a{color:var(--muted);text-decoration:none}
+  footer a:hover{color:#fff}
+  @media(max-width:600px){ main{padding:32px 0 54px}.card{padding:24px 20px}h1{font-size:1.85rem} nav.links a{font-size:.9rem} }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="paw">🐾</span> KOTICK</a>
+    <nav class="links">
+      <a href="index.html">Главная</a>
+      <a href="index.html#launcher">Лаунчер</a>
+      <a href="auth.html">Войти</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="head reveal visible">
+    <span class="kicker">Загрузка</span>
+    <h1>Kotick — где играть</h1>
+    <p class="sub">Выбери свою платформу. ПК и Android — наш чат, друзья и скин. Bedrock — ставь официальную игру и заходи на сервер.</p>
+  </div>
+
+  <div class="content">
+    <!-- ПК -->
+    <div class="card reveal visible">
+      <div class="tagline">🖥️ Windows 10/11 · 64-bit</div>
+      <div class="ic">🖥️</div>
+      <h2>Kotick Launcher для ПК</h2>
+      <p class="desc">Полноценный лаунчер Minecraft Java Edition с друзьями, чатом, модами и сборками. Установщик одним файлом.</p>
+      <a class="btn" href="https://github.com/MrGod-Official/kotick-launcher-releases/releases/download/v0.10.3/Kotick-Launcher-Setup.exe"><span>⬇</span> Скачать установщик (EXE)</a>
+      <div class="note">ПК-версия готова и обновляется автоматически. ~132 МБ.</div>
+    </div>
+
+    <div class="divider">На телефоне</div>
+
+    <!-- Телефон: Java -->
+    <div class="card reveal visible">
+      <div class="tagline">🤖 Android · Java Edition</div>
+      <div class="ic">📱</div>
+      <h2>Minecraft Java на Android (PojavLauncher)</h2>
+      <p class="desc">Единственный реальный способ запускать Minecraft Java на телефоне. Тот же интерфейс входа Kotick — свой аккаунт, друзья и скин работают, как на ПК.</p>
+      <ul class="steps">
+        <li><span class="num">1</span><span>Скачай <b>PojavLauncher</b> с официального сайта или из каталога Pojav (это открытый лаунчер Java для Android).</span></li>
+        <li><span class="num">2</span><span>При первом запуске выбери версию Java (например, <code>17</code> или рекомендуемую) и версию Minecraft.</span></li>
+        <li><span class="num">3</span><span>Войди через наш сайт <b>kotick-launcher.duckdns.org/auth.html</b> — аккаунт, друзья и скин подтянутся.</span></li>
+      </ul>
+      <a class="btn ghost" href="https://pojavlauncherteam.github.io/"><span>→</span> Перейти на PojavLauncher</a>
+    </div>
+
+    <!-- Телефон: Bedrock -->
+    <div class="card reveal visible">
+      <div class="tagline">📱 Android/iOS · Bedrock Edition</div>
+      <div class="ic">🧱</div>
+      <h2>Bedrock Edition на телефоне</h2>
+      <p class="desc">Bedrock — это отдельная официальная игра для телефонов и планшетов. Кастомный лаунчер под неё сделать нельзя, но поставить и поиграть — очень просто.</p>
+      <ul class="steps">
+        <li><span class="num">1</span><span>Установи <b>Minecraft: Bedrock Edition</b> из Google Play (Android) или App Store (iOS) и купи игру.</span></li>
+        <li><span class="num">2</span><span>В главном меню открой <b>Играть → Серверы → Добавить сервер</b>.</span></li>
+        <li><span class="num">3</span><span>Впиши адрес нашего сервера (уточни у администратора IP/порт Bedrock) и сохрани.</span></li>
+        <li><span class="num">4</span><span>Заходи и играй вместе со всеми на телефоне.</span></li>
+      </ul>
+      <div class="note">Скин и друзья в Bedrock привязаны к аккаунту Microsoft / XBOX, а не к аккаунту Kotick. Для входа на сервер нужен его IP и порт Bedrock.</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>🐾 Kotick Launcher · Kotick Skin &amp; Raincoat</span>
+    <span><a href="index.html">На главную</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal:not(.visible)').forEach(function (el) { io.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('visible'); });
+  }
+})();
+</script>
+</body>
+</html>
