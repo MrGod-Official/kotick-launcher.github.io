@@ -361,7 +361,7 @@
     if (!sessionPass) { setEmailState("Чтобы увидеть или сменить почту, понадобится пароль."); return; }
     api("/account/info", { name: cur.name, pass: sessionPass }).then(function (j) {
       if (j && j.ok) {
-        setEmailState(j.hasEmail ? "Текущая почта: " + j.emailMask : "Почта пока не привязана");
+        setEmailState(j.hasEmail ? "Текущая почта: " + j.emailMask + (j.emailVerified ? " (подтверждена)" : " (не подтверждена)") : "Почта пока не привязана");
         if (j.hasEmail) document.getElementById("email").placeholder = j.emailMask;
       } else if (j && j.error === "wrong-pass") {
         setEmailState("Пароль не подошёл — введите его заново при сохранении.", "err");
@@ -388,6 +388,13 @@
         setEmailState("Код отправлен на " + j.emailMask, "ok");
         show("ok", "Проверьте почту и введите код из письма.");
         document.getElementById("emailCode").focus();
+      } else if (j && j.ok && j.unverified) {
+        // Адрес принят, но письмо не ушло: подтвердить его сейчас нечем
+        setEmailState("Адрес сохранён, но не подтверждён: " + (j.emailMask || email), "err");
+        show("error", "Сервер не смог отправить письмо. 2FA включится только после подтверждения адреса.");
+        rememberEmail(email);
+        emailCodeBox.style.display = "none";
+        emailCodeToggle.style.display = "none";
       } else if (j && j.ok) {
         setEmailState("Почта сохранена: " + (j.emailMask || email), "ok");
         show("ok", "E-mail привязан к аккаунту.");
