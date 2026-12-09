@@ -1,0 +1,38 @@
+/* Снег на поверхностях: холст лежит на верхней кромке и стирается курсором */
+.snow-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 4;
+  border-radius: inherit;
+  filter: blur(.7px) drop-shadow(0 2px 4px rgba(0, 0, 0, .35));
+}
+
+/* Навбар-пилюля (как в референсе) — на нём тоже лежит снег */
+header.nav {
+  background: none;
+  border-bottom: none;
+  padding: 12px 0 6px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.nav .wrap {
+  position: relative;
+  max-width: 1120px;
+  height: 60px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: rgba(14, 7, 32, .86);
+  border: 1px solid rgba(168, 85, 247, .28);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .5), 0 0 0 1px rgba(168, 85, 247, .08);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+@media (max-width: 720px) {
+  .nav .wrap { height: 54px; padding: 0 14px; }
+  .nav .brand { font-size: 1rem; }
+  nav.links { top: 78px; }
+}

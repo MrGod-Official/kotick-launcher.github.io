@@ -85,18 +85,8 @@
   /* ===== Снегопад ===== */
   .snow{position:fixed;top:-10px;border-radius:50%;background:#fff;pointer-events:none;z-index:9999;opacity:0;animation:snowfall linear infinite}
   @keyframes snowfall{0%{transform:translateY(-10vh) translateX(0)}50%{transform:translateY(55vh) translateX(14px)}100%{transform:translateY(110vh) translateX(-8px)}}
-  .btn::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 20% 30%,rgba(255,255,255,.9),transparent 60%),radial-gradient(1px 1px at 60% 70%,rgba(255,255,255,.75),transparent 60%),radial-gradient(1.4px 1.4px at 85% 25%,rgba(255,255,255,.85),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
-  .btn:hover::before{opacity:.7}
-  /* Снег, который скапливается на кнопках */
-  .snow-cap{position:absolute;left:0;right:0;top:0;height:16px;z-index:2;pointer-events:none;
-    transform-origin:top center;transform:scaleY(0);animation:snowpile 18s cubic-bezier(.35,.6,.4,1) forwards;
-    background-image:linear-gradient(#fff,#fff),radial-gradient(8px 7px at 6% 0,#fff 99%,transparent 100%),radial-gradient(11px 10px at 17% 0,#fff 99%,transparent 100%),radial-gradient(9px 8px at 29% 0,#fff 99%,transparent 100%),radial-gradient(12px 11px at 41% 0,#fff 99%,transparent 100%),radial-gradient(8px 7px at 53% 0,#fff 99%,transparent 100%),radial-gradient(10px 9px at 64% 0,#fff 99%,transparent 100%),radial-gradient(12px 12px at 76% 0,#fff 99%,transparent 100%),radial-gradient(9px 8px at 88% 0,#fff 99%,transparent 100%),radial-gradient(7px 6px at 96% 0,#fff 99%,transparent 100%);
-    background-size:100% 7px,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%;background-repeat:no-repeat;
-    filter:drop-shadow(0 1px 2px rgba(6,3,18,.4))}
-  @keyframes snowpile{0%{transform:scaleY(0)}28%{transform:scaleY(.42)}62%{transform:scaleY(.7)}100%{transform:scaleY(1)}}
-  .btn:hover>.snow-cap{filter:drop-shadow(0 0 7px rgba(255,255,255,.85)) drop-shadow(0 1px 2px rgba(6,3,18,.4))}
-  @media(prefers-reduced-motion:reduce){.snow-cap{animation:none!important;transform:scaleY(1)!important}}
 </style>
+  <link rel="stylesheet" href="snow.css">
 </head>
 <body>
 <header class="nav">
@@ -207,17 +197,7 @@
   document.body.appendChild(frag);
 })();
 
-  // Снег скапливается на кнопках: шапка нарастает постепенно
-  (function () {
-    var targets = document.querySelectorAll('.btn');
-    for (var i = 0; i < targets.length; i++) {
-      if (targets[i].querySelector('.snow-cap')) continue;
-      var cap = document.createElement('span');
-      cap.className = 'snow-cap';
-      cap.style.animationDelay = (Math.random() * 5).toFixed(1) + 's';
-      targets[i].appendChild(cap);
-    }
-  })();
 </script>
+  <script src="snow.js" defer></script>
 </body>
 </html>
