@@ -174,8 +174,8 @@
         <input id="regUser" name="regUser" type="text" placeholder="Твой ник" autocomplete="username" required>
       </div>
       <div class="field">
-        <label for="regEmail">E-mail</label>
-        <input id="regEmail" name="regEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+        <label for="regEmail">E-mail (необязательно)</label>
+        <input id="regEmail" name="regEmail" type="email" placeholder="you@example.com" autocomplete="email">
       </div>
       <div class="field">
         <label for="regPass">Пароль</label>
@@ -295,7 +295,8 @@
     var em = document.getElementById("regEmail").value.trim();
     var p1 = document.getElementById("regPass").value;
     var p2 = document.getElementById("regPass2").value;
-    if (!u || !em) return show("error", "Заполните имя и e-mail.");
+    if (!u) return show("error", "Введите имя пользователя.");
+    if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return show("error", "Некорректный e-mail.");
     if (p1.length < 6) return show("error", "Пароль слишком короткий — минимум 6 символов.");
     if (p1 !== p2) return show("error", "Пароли не совпадают.");
     api("/register", { name: u, pass: p1, email: em }).then(function (j) {
