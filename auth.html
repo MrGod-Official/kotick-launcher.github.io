@@ -232,6 +232,12 @@
     localStorage.setItem(K, JSON.stringify({ name: who, email: email || "", token: "demo." + btoa(who + Date.now()), creator: !!isCreator }));
     if (pass) localStorage.setItem("kotick-site-pass", pass);
   }
+  function saveToken(name, token) {
+    try {
+      if (token) localStorage.setItem("kotick-site-token", JSON.stringify({ name: name, token: token }));
+      else localStorage.removeItem("kotick-site-token");
+    } catch (e) {}
+  }
   function setMode(mode) {
     var login = document.getElementById("loginForm");
     var reg = document.getElementById("registerForm");
@@ -302,8 +308,15 @@
     api("/register", { name: u, pass: p1, email: em }).then(function (j) {
       if (j && j.ok) {
         session(u, em, false, p1);
-        show("ok", "Аккаунт «" + u + "» создан!");
-        setTimeout(function () { window.location.href = "account.html"; }, 900);
+        // сразу входим на сервере, чтобы получить токен сессии (нужен для отзывов и профиля на сайте)
+        return api("/auth", { name: u, pass: p1 }).then(function (a) {
+          if (a && a.ok && a.token) saveToken(a.name, a.token);
+          show("ok", "Аккаунт «" + u + "» создан!");
+          setTimeout(function () { window.location.href = "account.html"; }, 900);
+        }).catch(function () {
+          show("ok", "Аккаунт «" + u + "» создан!");
+          setTimeout(function () { window.location.href = "account.html"; }, 900);
+        });
       } else {
         show("error", (j && j.error) ? j.error : "Не удалось зарегистрироваться.");
       }
@@ -333,6 +346,7 @@
         });
       }
       session(j.name, "%", !!j.isCreator, p);
+      saveToken(j.name, j.token);
       show("ok", "Добро пожаловать, " + (j.name || l) + "!");
       setTimeout(function () { window.location.href = "account.html"; }, 900);
     }).catch(function () { show("error", "Сервер недоступен. Попробуйте позже."); });
@@ -344,9 +358,16 @@
     if (!code) return show("error", "Введите код.");
     api("/twofa/verify", { name: pendingName, code: code }).then(function (j) {
       if (j && j.ok) {
-        session(j.name, "%", !!j.isCreator, pendingPass);
-        show("ok", "Добро пожаловать, " + j.name + "!");
-        setTimeout(function () { window.location.href = "account.html"; }, 900);
+        api("/auth", { name: j.name, pass: pendingPass }).then(function (a) {
+          if (a && a.ok && a.token) saveToken(a.name, a.token);
+          session(j.name, "%", !!j.isCreator, pendingPass);
+          show("ok", "Добро пожаловать, " + j.name + "!");
+          setTimeout(function () { window.location.href = "account.html"; }, 900);
+        }).catch(function () {
+          session(j.name, "%", !!j.isCreator, pendingPass);
+          show("ok", "Добро пожаловать, " + j.name + "!");
+          setTimeout(function () { window.location.href = "account.html"; }, 900);
+        });
       } else {
         show("error", (j && j.error) ? j.error : "Код неверный или истёк.");
       }

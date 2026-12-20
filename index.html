@@ -144,6 +144,47 @@
   .steps h4{font-size:.85rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
   .step{display:flex;gap:12px;align-items:flex-start;padding:9px 0;color:var(--muted);font-size:.95rem}
   .step-num{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--purple-2),var(--fuchsia));color:#fff;display:grid;place-items:center;font-weight:800;font-size:.8rem;box-shadow:0 0 14px rgba(168,85,247,.4)}
+  /* Reviews */
+  .rev-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+  .rev-head .sub{margin-bottom:0}
+  .rev-stat{display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid rgba(168,85,247,.3);border-radius:18px;padding:12px 18px;backdrop-filter:blur(12px)}
+  .rev-stat b{font-size:1.7rem;line-height:1;color:#fff}
+  .rev-stat span{color:var(--muted);font-size:.86rem;line-height:1.25}
+  .rev-stars{color:#fbbf24;letter-spacing:2px;font-size:1.05rem;text-shadow:0 0 12px rgba(251,191,36,.35)}
+  .rev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  .rev-card{display:flex;flex-direction:column;gap:10px;background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid rgba(168,85,247,.26);border-radius:22px;padding:20px 22px;position:relative;overflow:hidden;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
+  .rev-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--purple),var(--fuchsia));opacity:.7}
+  .rev-card:hover{transform:translateY(-5px);border-color:rgba(168,85,247,.55);box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 26px rgba(168,85,247,.14)}
+  .rev-top{display:flex;align-items:center;gap:12px}
+  .rev-ava{flex-shrink:0;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;border:1px solid rgba(168,85,247,.45);box-shadow:0 0 14px rgba(168,85,247,.25)}
+  .rev-who{min-width:0;flex:1}
+  .rev-who b{display:block;font-size:.98rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rev-who small{color:var(--muted);font-size:.78rem}
+  .rev-text{color:var(--muted);font-size:.95rem;white-space:pre-line;overflow-wrap:anywhere}
+  .rev-empty{background:rgba(255,255,255,.04);border:1px dashed rgba(168,85,247,.4);border-radius:20px;padding:26px 24px;color:var(--muted);text-align:center;margin-bottom:4px}
+  .rev-error{background:rgba(255,255,255,.04);border:1px solid rgba(251,191,36,.35);border-radius:16px;padding:14px 18px;color:var(--muted);font-size:.92rem}
+  .rev-form{margin-top:30px;background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid rgba(168,85,247,.3);border-radius:26px;padding:26px 28px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-width:760px}
+  .rev-form h3{font-size:1.15rem;font-weight:800;margin-bottom:4px}
+  .rev-form .rev-hint{color:var(--muted);font-size:.9rem;margin-bottom:16px}
+  .rev-form label{display:block;font-size:.85rem;font-weight:700;color:var(--muted);margin:12px 0 6px}
+  .rev-form input[type=text],.rev-form textarea{width:100%;background:rgba(11,6,24,.72);border:1px solid rgba(168,85,247,.32);border-radius:14px;color:var(--text);font:inherit;font-size:.97rem;padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s;resize:vertical}
+  .rev-form textarea{min-height:110px}
+  .rev-form input[type=text]:focus,.rev-form textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(168,85,247,.22)}
+  .rev-rate{display:flex;gap:6px;margin-top:4px}
+  .rev-rate button{background:none;border:none;cursor:pointer;font-size:2rem;line-height:1;color:rgba(255,255,255,.18);padding:2px;transition:transform .15s var(--ease),color .15s}
+  .rev-rate button:hover{transform:scale(1.18)}
+  .rev-rate button.on{color:#fbbf24;text-shadow:0 0 16px rgba(251,191,36,.45)}
+  .rev-form-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+  .rev-form-foot .rev-note{color:var(--muted);font-size:.85rem}
+  .rev-form.rev-locked .rev-rate,.rev-form.rev-locked textarea{opacity:.4;pointer-events:none}
+  .rev-form.rev-locked #revSend{opacity:.45;pointer-events:none}
+  .rev-form .rev-hint a{color:var(--fuchsia);font-weight:700;text-decoration:none}
+  .rev-form .rev-hint a:hover{text-decoration:underline}
+  .rev-retry{background:none;border:1px solid rgba(168,85,247,.5);color:var(--text);border-radius:10px;padding:6px 14px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;margin-top:10px}
+  .rev-retry:hover{border-color:var(--fuchsia);box-shadow:0 0 14px rgba(232,121,249,.25)}
+  .rev-msg{margin-top:12px;font-size:.92rem;font-weight:600;min-height:1.2em}
+  .rev-msg.ok{color:var(--green)}
+  .rev-msg.err{color:#fca5a5}
   /* Footer */
   footer{border-top:1px solid rgba(168,85,247,.2);padding:34px 0;color:var(--muted);font-size:.9rem;margin-top:26px}
   footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
@@ -167,6 +208,7 @@
     <nav class="links" id="navLinks">
       <a href="#launcher">Лаунчер</a>
       <a href="#mod">Мод</a>
+      <a href="#reviews">Отзывы</a>
       <a href="#download">Скачать</a>
       <a href="auth.html">Войти</a>
     </nav>
@@ -237,6 +279,43 @@
   </div>
 </section>
 
+<section id="reviews">
+  <div class="wrap">
+    <div class="rev-head reveal">
+      <div>
+        <span class="kicker">Отзывы</span>
+        <h2>Что говорят игроки</h2>
+        <p class="sub" style="margin-bottom:0">Здесь только настоящие отзывы: писать их могут лишь зарегистрированные игроки Kotick, и каждый отзыв подписан ником автора.</p>
+      </div>
+      <div class="rev-stat" id="revStat" hidden>
+        <b id="revAvg">—</b>
+        <div><div class="rev-stars" id="revStars" aria-hidden="true"></div><span id="revCount"></span></div>
+      </div>
+    </div>
+    <div class="rev-grid" id="revList" aria-live="polite"></div>
+    <noscript><div class="rev-error">Для показа отзывов нужен JavaScript.</div></noscript>
+    <form class="rev-form reveal" id="revForm" novalidate>
+      <h3>Оставить отзыв</h3>
+      <div class="rev-hint" id="revWho">Проверяю вход…</div>
+      <label for="revRating">Оценка</label>
+      <div class="rev-rate" id="revRate" role="radiogroup" aria-label="Оценка от 1 до 5 звёзд">
+        <button type="button" data-v="1" aria-label="1 звезда">★</button>
+        <button type="button" data-v="2" aria-label="2 звезды">★</button>
+        <button type="button" data-v="3" aria-label="3 звезды">★</button>
+        <button type="button" data-v="4" aria-label="4 звезды">★</button>
+        <button type="button" data-v="5" aria-label="5 звёзд">★</button>
+      </div>
+      <label for="revText">Отзыв</label>
+      <textarea id="revText" maxlength="800" placeholder="Что понравилось, что можно улучшить? Напиши честно — от 10 до 800 символов."></textarea>
+      <div class="rev-form-foot">
+        <button class="btn" type="submit" id="revSend">Отправить отзыв</button>
+        <span class="rev-note">Отзыв публикуется от твоего ника. Один отзыв на аккаунт — можно отредактировать.</span>
+      </div>
+      <div class="rev-msg" id="revMsg" role="status"></div>
+    </form>
+  </div>
+</section>
+
 <section id="download">
   <div class="wrap reveal">
     <span class="kicker">Начать</span>
@@ -289,6 +368,189 @@
   } else {
     document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('visible'); });
   }
+})();
+</script>
+
+<script>
+/* Отзывы: настоящие отзывы с сервера Kotick (только от зарегистрированных игроков) */
+(function () {
+  var API = 'https://kotick-server.onrender.com/api';
+  var STAT_KEY = 'kotick-site-auth';
+  var TOKEN_KEY = 'kotick-site-token';
+  var listEl = document.getElementById('revList');
+  var statEl = document.getElementById('revStat');
+  var avgEl = document.getElementById('revAvg');
+  var starsEl = document.getElementById('revStars');
+  var countEl = document.getElementById('revCount');
+  var form = document.getElementById('revForm');
+  var whoEl = document.getElementById('revWho');
+  var rateBox = document.getElementById('revRate');
+  var textEl = document.getElementById('revText');
+  var sendBtn = document.getElementById('revSend');
+  var msgEl = document.getElementById('revMsg');
+  var noteEl = form.querySelector('.rev-note');
+  if (!listEl || !form) return;
+
+  var rating = 0;
+  var myToken = '';
+  var myName = '';
+
+  function readJson(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+  function stars(n) {
+    var k = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+    var out = '';
+    for (var i = 0; i < 5; i++) out += i < k ? '★' : '☆';
+    return out;
+  }
+  function plural(n, one, few, many) {
+    var m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+    return many;
+  }
+  function fmtDate(ts) {
+    try { return new Date(ts).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; }
+  }
+  function say(text, cls) { msgEl.textContent = text; msgEl.className = 'rev-msg' + (cls ? ' ' + cls : ''); }
+
+  // Вход на сайте: ник из сессии + настоящий токен, полученный от сервера при входе
+  function refreshSession() {
+    var s = readJson(STAT_KEY), t = readJson(TOKEN_KEY);
+    if (s && t && t.token && t.name && String(t.name).toLowerCase() === String(s.name || '').toLowerCase()) {
+      myToken = t.token; myName = s.name;
+      form.classList.remove('rev-locked');
+      whoEl.innerHTML = 'Публикуется от ника <b style="color:var(--text)"></b>. Отзыв смогут прочитать все.';
+      whoEl.querySelector('b').textContent = myName;
+    } else {
+      myToken = ''; myName = '';
+      form.classList.add('rev-locked');
+      whoEl.innerHTML = 'Чтобы оставить отзыв, <a href="auth.html">войдите в аккаунт Kotick</a> — так мы подтверждаем, что отзыв написал реальный игрок.';
+    }
+  }
+  refreshSession();
+  // Если вернулись со страницы входа в другой вкладке — обновляем состояние формы
+  window.addEventListener('storage', function (e) { if (e.key === STAT_KEY || e.key === TOKEN_KEY) refreshSession(); });
+  window.addEventListener('focus', refreshSession);
+
+  function loadReviews() {
+    listEl.innerHTML = '';
+    var loading = document.createElement('div');
+    loading.className = 'rev-empty';
+    loading.textContent = 'Загружаю отзывы…';
+    listEl.appendChild(loading);
+
+    var attempt = function (n) {
+      fetch(API + '/reviews', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.ok) throw new Error('bad');
+        renderReviews(d);
+      }).catch(function () {
+        if (n < 2) { setTimeout(function () { attempt(n + 1); }, 6000 * (n + 1)); return; }
+        listEl.innerHTML = '';
+        var err = document.createElement('div');
+        err.className = 'rev-empty';
+        err.textContent = 'Не удалось загрузить отзывы — сервер мог засыпать. Попробуйте обновить чуть позже.';
+        var again = document.createElement('button');
+        again.type = 'button'; again.className = 'rev-retry'; again.textContent = 'Повторить';
+        again.addEventListener('click', loadReviews);
+        err.appendChild(document.createElement('br'));
+        err.appendChild(again);
+        listEl.appendChild(err);
+      });
+    };
+    attempt(0);
+  }
+
+  function renderReviews(d) {
+    var reviews = Array.isArray(d.reviews) ? d.reviews : [];
+    var count = Number(d.count) || reviews.length;
+    var avg = Number(d.average) || 0;
+    if (count > 0) {
+      statEl.hidden = false;
+      avgEl.textContent = avg.toFixed(1);
+      starsEl.textContent = stars(avg);
+      countEl.textContent = count + ' ' + plural(count, 'отзыв', 'отзыва', 'отзывов');
+    } else {
+      statEl.hidden = true;
+    }
+    listEl.innerHTML = '';
+    if (!reviews.length) {
+      var empty = document.createElement('div');
+      empty.className = 'rev-empty';
+      empty.style.gridColumn = '1 / -1';
+      empty.textContent = 'Пока отзывов нет. Будьте первым — расскажите, как вам Kotick Launcher! Отзывы появляются здесь сразу после отправки.';
+      listEl.appendChild(empty);
+      return;
+    }
+    reviews.forEach(function (r) {
+      var card = document.createElement('article');
+      card.className = 'rev-card';
+      var top = document.createElement('div'); top.className = 'rev-top';
+      var ava = document.createElement('div'); ava.className = 'rev-ava';
+      ava.textContent = r.emoji || '🐱';
+      if (r.color) { ava.style.background = r.color + '33'; ava.style.borderColor = r.color + '88'; }
+      var who = document.createElement('div'); who.className = 'rev-who';
+      var nm = document.createElement('b'); nm.textContent = r.author || 'Игрок';
+      var dt = document.createElement('small'); dt.textContent = fmtDate(r.updatedAt || r.createdAt);
+      who.appendChild(nm); who.appendChild(dt);
+      top.appendChild(ava); top.appendChild(who);
+      var st = document.createElement('div'); st.className = 'rev-stars'; st.textContent = stars(r.rating); st.title = (r.rating || 0) + ' из 5';
+      var tx = document.createElement('p'); tx.className = 'rev-text'; tx.textContent = r.text || '';
+      card.appendChild(top); card.appendChild(st); card.appendChild(tx);
+      listEl.appendChild(card);
+    });
+  }
+
+  // Звёзды в форме
+  function paint(v) {
+    Array.prototype.forEach.call(rateBox.children, function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-v')) <= v);
+    });
+  }
+  rateBox.addEventListener('mouseover', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (b) paint(Number(b.getAttribute('data-v')) || 0);
+  });
+  rateBox.addEventListener('mouseout', function () { paint(rating); });
+  rateBox.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    rating = Number(b.getAttribute('data-v')) || 0;
+    paint(rating);
+  });
+  textEl.addEventListener('input', function () {
+    noteEl.textContent = textEl.value.length + ' / 800 · один отзыв на аккаунт — можно отредактировать';
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!myToken) return say('Сначала войдите в аккаунт Kotick (ссылка выше), чтобы оставить настоящий отзыв.', 'err');
+    var text = textEl.value.trim();
+    if (!rating) return say('Поставьте оценку от 1 до 5 звёзд.', 'err');
+    if (text.length < 10) return say('Напишите отзыв чуть подробнее — минимум 10 символов.', 'err');
+    if (text.length > 800) return say('Отзыв слишком длинный — максимум 800 символов.', 'err');
+    sendBtn.disabled = true;
+    say('Отправляю…');
+    fetch(API + '/reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: myName, token: myToken, rating: rating, text: text })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      sendBtn.disabled = false;
+      if (j && j.ok) {
+        say(j.updated ? 'Отзыв обновлён — спасибо!' : 'Спасибо! Ваш отзыв опубликован.', 'ok');
+        textEl.value = ''; rating = 0; paint(0);
+        noteEl.textContent = 'Отзыв публикуется от твоего ника. Один отзыв на аккаунт — можно отредактировать.';
+        loadReviews();
+      } else {
+        say((j && j.error) ? j.error : 'Не удалось отправить отзыв.', 'err');
+      }
+    }).catch(function () {
+      sendBtn.disabled = false;
+      say('Сервер недоступен. Попробуйте ещё раз чуть позже.', 'err');
+    });
+  });
+
+  loadReviews();
 })();
 </script>
 
